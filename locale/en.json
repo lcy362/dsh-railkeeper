@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Railkeeper",
-    "description": "Reorder, rename, hide, re-icon and group the panels of the left rail. Changes apply instantly and survive restarts.",
+    "description": "Reorder, rename, re-icon, hide and group the sidebar panels (the left rail's panel list). Changes apply instantly and survive restarts.",
     "detail": "docs/DETAIL.md"
   }
 }

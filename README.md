@@ -2,7 +2,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Take over the left rail of [DeepSeek Harness](https://www.deepseek.com/en/harness/): **reorder, rename, re-icon, hide, and group** the panel buttons. Changes apply instantly and survive restarts.
+Take over the sidebar panel list (the left rail) of [DeepSeek Harness](https://www.deepseek.com/en/harness/): **reorder, rename, re-icon, hide, and group** the panel buttons. Changes apply instantly and survive restarts.
 
 Railkeeper is a drop-in replacement for the unmaintained `dsh-panellist`, written against the current DSH client API (`0.2.2`), with a **one-click import of an existing `dsh-panellist` configuration**.
 

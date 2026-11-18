@@ -1,6 +1,6 @@
 # Railkeeper
 
-Take over the left rail of DeepSeek Harness: reorder, rename, re-icon, hide, and group the panel buttons. Changes apply instantly and survive restarts.
+Take over the sidebar panel list (the left rail) of DeepSeek Harness: reorder, rename, re-icon, hide, and group the panel buttons. Changes apply instantly and survive restarts.
 
 ## Usage
 

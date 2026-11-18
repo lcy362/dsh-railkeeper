@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-接管 [DeepSeek Harness](https://www.deepseek.com/zh/harness/) 的左侧栏：**排序、改名、换图标、隐藏、分组**。改动即时生效，重启后保留。
+接管 [DeepSeek Harness](https://www.deepseek.com/zh/harness/) 侧边栏的面板列表（左侧栏 / 左栏）：**排序、改名、换图标、隐藏、分组**。改动即时生效，重启后保留。
 
 它是已停止维护的 `dsh-panellist` 的替代品，按当前 DSH 客户端接口（`0.2.2`）重写，并且**一键导入已有的 `dsh-panellist` 配置**。
 
