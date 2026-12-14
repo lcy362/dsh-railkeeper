@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md)
 
 Take over the sidebar panel list (the left rail) of [DeepSeek Harness](https://www.deepseek.com/en/harness/): **reorder, rename, re-icon, hide, and group** the panel buttons. Changes apply instantly and survive restarts.
 
-Railkeeper is a drop-in replacement for the unmaintained `dsh-panellist`, written against the current DSH client API (`0.2.2`), with a **one-click import of an existing `dsh-panellist` configuration**.
+Railkeeper is a drop-in replacement for the unmaintained `dsh-panellist`, written against the current DSH client API (`0.3.0-rc.1`), with a **one-click import of an existing `dsh-panellist` configuration**.
 
 ## What it does
 
@@ -49,7 +49,7 @@ One known trade-off: the plugin market only attaches its update badge when a cel
 
 ## Compatibility
 
-- DSH `>=0.2.0-rc.2 <0.3.0-0`, verified on `0.2.2-rc.3`.
+- DSH `>=0.2.0-rc.2 <0.4.0-0`, verified on `0.2.2-rc.3` and `0.3.0-rc.1`.
 - Node `^22.19.0 || >=24.0.0` (only for building and testing).
 
 Railkeeper deliberately depends on **no** Harness client package besides React. Icons, controls, styles, and the settings page are its own, so a DSH release that renames or removes an internal export cannot blank it out.
@@ -60,7 +60,7 @@ The one internal seam it does use: rewriting a slot registration's `options` doe
 
 All endpoints live under `/railkeeper/api` and pass three admission layers, in this order:
 
-1. **DSH's own trust fence** — every request asks `ctx.connection.requestRejection(req)` first. Routes mounted with `webServer.register` do not go through DSH's Host/Origin admission on their own, so the plugin has to ask. This is the authoritative check.
+1. **DSH's own trust fence** — every request asks `ctx.connection.admit(request)` first (`requestRejection(req)` on 0.2.x). Routes mounted with `webServer.register` do not go through DSH's Host/Origin admission on their own, so the plugin has to ask. This is the authoritative check, and the Peer that `admit` hands back is disposed right away.
 2. **A local fallback** — the socket peer must be loopback *and* the `Host` header must name a loopback authority. Comparing only `Origin` against `Host` is bypassable by DNS rebinding, where both become the attacker's domain; requiring a loopback `Host` is what actually stops it. `sec-fetch-site: cross-site` is refused.
 3. **JSON for writes** — `POST`/`PUT` must declare `application/json`. A cross-site form cannot send that without a preflight, so this closes the simple-request CSRF class. The browser half always sends it.
 

@@ -4,7 +4,7 @@
 
 接管 [DeepSeek Harness](https://www.deepseek.com/zh/harness/) 侧边栏的面板列表（左侧栏 / 左栏）：**排序、改名、换图标、隐藏、分组**。改动即时生效，重启后保留。
 
-它是已停止维护的 `dsh-panellist` 的替代品，按当前 DSH 客户端接口（`0.2.2`）重写，并且**一键导入已有的 `dsh-panellist` 配置**。
+它是已停止维护的 `dsh-panellist` 的替代品，按当前 DSH 客户端接口（`0.3.0-rc.1`）重写，并且**一键导入已有的 `dsh-panellist` 配置**。
 
 ## 能做什么
 
@@ -49,7 +49,7 @@ Railkeeper **不改写别人的注册条目**。它给需要改动的面板注�
 
 ## 兼容性
 
-- DSH `>=0.2.0-rc.2 <0.3.0-0`，实测 `0.2.2-rc.3`。
+- DSH `>=0.2.0-rc.2 <0.4.0-0`，实测 `0.2.2-rc.3` 与 `0.3.0-rc.1`。
 - Node `^22.19.0 || >=24.0.0`（仅构建与测试需要）。
 
 Railkeeper 刻意**不依赖**任何 Harness 客户端包（React 除外）：图标、控件、样式、设置页全部自带。这样 DSH 某次发布改掉内部导出名，也不会把本插件打成空白。
@@ -60,7 +60,7 @@ Railkeeper 刻意**不依赖**任何 Harness 客户端包（React 除外）：�
 
 全部挂在 `/railkeeper/api` 下，按顺序过三道准入：
 
-1. **DSH 自己的信任栅栏** —— 每个请求先问 `ctx.connection.requestRejection(req)`。用 `webServer.register` 挂上的路由**不经过** DSH 自己的 Host/Origin 准入，所以插件必须主动问。这一层是权威判据。
+1. **DSH 自己的信任栅栏** —— 每个请求先问 `ctx.connection.admit(request)`（0.2.x 上是 `requestRejection(req)`）。用 `webServer.register` 挂上的路由**不经过** DSH 自己的 Host/Origin 准入，所以插件必须主动问。这一层是权威判据；`admit` 放行时认领的 Peer 会当场释放。
 2. **本地兜底** —— socket 对端必须是回环，且 `Host` 头必须是回环权威。为什么不能只比 `Origin` 与 `Host`：DNS rebinding 之后两者会一起变成攻击者的域名，比较相等反而通过；要求 `Host` 是回环才真的挡住。`sec-fetch-site: cross-site` 一律拒绝。
 3. **写请求必须是 JSON** —— `POST`/`PUT` 必须声明 `application/json`。跨站表单无法不带预检就发这个头，于是简单请求类 CSRF 被挡住。浏览器半区一直是这么发的。
 

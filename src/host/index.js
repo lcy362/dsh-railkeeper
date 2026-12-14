@@ -6,6 +6,7 @@
  * “宿主不可用”而不是整包失败），没有 connection 时路由退回自己的本地判据。
  */
 import { ConfigStore } from './store.js'
+import { createRejectionProbe } from './fence.js'
 import { API_PREFIX, createApiHandler } from './routes.js'
 
 /** 与 `cordis.patch.yml` 中的行 id 一致。 */
@@ -24,13 +25,16 @@ export function apply(ctx, config) {
     profileId: config?.profileId,
   })
   /**
-   * DSH 的浏览器信任栅栏（`ctx.connection.requestRejection`）。
+   * DSH 的浏览器信任栅栏（`ctx.connection`）。
    *
    * 为什么必须主动取：`webServer.register` 挂上的路由**不经过** DSH 自己的
    * Host/Origin 准入，所以插件得自己去问一次。官方 web 面插件
    * （dsh-host-open-in-app）把 connection 声明成硬依赖；这里按可选服务取，
    * 保留本插件“缺服务只降级、不整个加载失败”的性质 —— 没有 connection 就是
    * 没有 web carrier，也就没有浏览器请求需要防。
+   *
+   * 接口在 0.3.0-rc.1 换过一次：`requestRejection(req)` → `admit(request)`。
+   * 版本适配与 Peer 释放都在 `./fence.js`，这里只负责接线。
    */
   let connectionService
   ctx.inject(['connection'], (scope) => {
@@ -42,20 +46,8 @@ export function apply(ctx, config) {
     }
   })
 
-  /**
-   * 问 DSH 这道栅栏放不放行。
-   * @param {import('node:http').IncomingMessage} req
-   * @returns {number | undefined} 非 undefined 表示应以此状态码拒绝
-   */
-  function requestRejection(req) {
-    const service = connectionService
-    if (service === undefined || typeof service.requestRejection !== 'function') return undefined
-    try {
-      return service.requestRejection(req)
-    } catch {
-      return undefined
-    }
-  }
+  /** 问 DSH 这道栅栏放不放行（0.3.x 用 admit，0.2.x 退回过 requestRejection）。 */
+  const requestRejection = createRejectionProbe(() => connectionService)
 
   const handler = createApiHandler(store, { requestRejection })
 
@@ -63,7 +55,13 @@ export function apply(ctx, config) {
     const webServer = webCtx.reflect.get('webServer')
     if (webServer === undefined) return
     webCtx.effect(
-      () => webServer.register({ kind: 'prefix', path: API_PREFIX, handler }),
+      // `auth: 'anonymous'` 是必须写的，不是省略值：0.3.x 的 webServer 对
+      // **没写 auth 的路由按 `required` 处理**（authPolicy: `auth ?? 'required'`），
+      // 请求会先被 DSH 的准入挡掉，本插件自己的三层判据（见 routes.js 文件头）
+      // 根本轮不到执行。写成 anonymous 后仍过 DSH 的 Host/Origin 栅栏
+      // （connection 的 webserver/authorize 监听器先查 isTrustedRequest），
+      // 只是不再要求凭据 —— 凭据之外的那道回环判据由插件自己把关。
+      () => webServer.register({ kind: 'prefix', path: API_PREFIX, auth: 'anonymous', handler }),
       'dsh-railkeeper: loopback api route',
     )
   })

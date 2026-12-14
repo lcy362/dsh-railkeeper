@@ -57,7 +57,9 @@ One JSON document at `$DSH_HOME/railkeeper.json`, split per profile:
 
 ## Route access
 
-`/railkeeper/api/*` is mounted with `webServer.register`, which DSH does **not** put behind its own Host/Origin admission. Railkeeper therefore asks `ctx.connection.requestRejection(req)` itself on every request, then falls back to requiring a loopback peer and a loopback `Host` (a plain `Origin`-versus-`Host` comparison is bypassable by DNS rebinding), then requires `application/json` on writes.
+`/railkeeper/api/*` is mounted with `webServer.register` and declared `auth: 'anonymous'`. That declaration is deliberate on 0.3.x: a route that omits `auth` is treated as `required` (`authPolicy` returns `auth ?? 'required'`), so DSH's admission would answer before the plugin handler ran and the plugin's own decision would never execute. Anonymous still passes DSH's Host/Origin fence — Connection's `webserver/authorize` listener checks `isTrustedRequest` before it looks at the policy — it just stops asking for a credential there.
+
+Railkeeper asks the Host trust fence itself on every request — `ctx.connection.admit(request)` on 0.3.x, `ctx.connection.requestRejection(req)` on 0.2.x — then falls back to requiring a loopback peer and a loopback `Host` (a plain `Origin`-versus-`Host` comparison is bypassable by DNS rebinding), then requires `application/json` on writes. `admit()` returns a claimed `Peer` on success, which is disposed immediately so a long-lived page does not leak one per request.
 
 A `403` from the fence is honoured. A `401` falls through to the loopback check instead of being refused, because the desktop page is served from `dsh-app://` and its `fetch` may not carry the auth cookie; refusing it would blank the UI while blocking nothing extra — cross-site shapes still fail the loopback check.
 

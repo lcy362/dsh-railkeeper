@@ -12,7 +12,8 @@
  *
  * 三层准入，缺一不可：
  *
- *   1. **DSH 的信任栅栏**（`ctx.connection.requestRejection`，见 ../host/index.js）。
+ *   1. **DSH 的信任栅栏**（0.3.x 的 `ctx.connection.admit`、0.2.x 的
+ *      `requestRejection`，适配见 ../host/fence.js）。
  *      `webServer.register` 挂上的路由不经过 DSH 自己的 Host/Origin 准入，所以
  *      插件必须主动去问它。这一层是权威判据。
  *   2. **本地兜底**（`isLoopbackRequest`）：socket 对端是回环，且 Host 头是回环

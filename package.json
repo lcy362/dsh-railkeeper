@@ -1,6 +1,6 @@
 {
   "name": "dsh-railkeeper",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "DSH sidebar manager for DeepSeek Harness: reorder, rename, re-icon, hide and group the left sidebar (left rail) panel list. Changes apply instantly and survive restarts; imports dsh-panellist.",
   "repository": {
     "type": "git",
@@ -49,7 +49,7 @@
   ],
   "engines": {
     "node": "^22.19.0 || >=24.0.0",
-    "dsh": ">=0.2.0-rc.2 <0.3.0-0"
+    "dsh": ">=0.2.0-rc.2 <0.4.0-0"
   },
   "scripts": {
     "build": "node scripts/build-client.mjs",
